@@ -54,11 +54,17 @@ pkg_install "$BUILD_CONTAINER" \
     nodejs \
     npm@community
 
-cmd buildah run --workingdir "/usr/src/glowingbear" "$BUILD_CONTAINER" -- \
-    npm install
+cmd buildah run \
+    --workingdir "/usr/src/glowingbear" \
+    "$BUILD_CONTAINER" -- \
+        npm install
 
-cmd buildah run --workingdir "/usr/src/glowingbear" --env GIT_COMMIT="$HASH_SHORT" "$BUILD_CONTAINER" -- \
-    npm run build
+cmd buildah run \
+    --workingdir "/usr/src/glowingbear" \
+    --env BASE_PATH="${HTTPDOCS_PATH:+${HTTPDOCS_PATH%/}/}" \
+    --env GIT_COMMIT="$HASH_SHORT" \
+    "$BUILD_CONTAINER" -- \
+        npm run build
 
 echo + "CONTAINER=\"\$(buildah from $(quote "$BASE_IMAGE"))\"" >&2
 CONTAINER="$(buildah from "$BASE_IMAGE")"
